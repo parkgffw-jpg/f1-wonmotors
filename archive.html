@@ -436,8 +436,42 @@
   function brief(r) {
     var t = (r.ca || '').split(/\n\s*\n/)[0] || '';
     t = t.replace(/\s+/g, ' ').trim();
+    /* 카드에 이미 주행거리·차종이 있으니 「주행거리 ○○km의 △△입니다.」 로 시작하면 그 한 문장은 건너뜁니다 */
+    var skip = t.match(/^주행거리[^.]{0,60}입니다\.\s*(.+)$/);
+    if (skip && skip[1].length > 40) t = skip[1];
+    /* 「사진에 그 화면이 있습니다」처럼 사진을 가리키는 문장은 목록에서 뺍니다.
+       목록에는 사진이 두 장뿐이라 말이 안 맞습니다. 사진은 눌러서 들어가면 다 나옵니다. */
+    var part = t.split(/\.\s+/), keep = [];
+    for (var z = 0; z < part.length; z++) { if (part[z].indexOf('사진') < 0) keep.push(part[z]); }
+    var kept = keep.join('. ').trim().replace(/\.*$/, '');
+    if (kept.length > 30) t = kept + '.';
     if (!t) t = (r.rp || []).slice(0, 4).join(' · ');
     return t.length > 180 ? t.slice(0, 180) + '…' : t;
+  }
+
+  /* 눌러보고 싶게 하는 한 줄 — 지어내지 않고, 이 사례에 실제로 적혀 있는
+     고장코드(cd)와 증상(sy)에서만 뽑아 씁니다 */
+  function invite(r, n) {
+    var sy = r.sy || [], ask;
+    if ((r.cd || []).length) {
+      var cs = [], seen = {};
+      for (var q = 0; q < r.cd.length && cs.length < 2; q++) {
+        var cc = codeChip(r.cd[q]); if (cc && !seen[cc]) { seen[cc] = 1; cs.push(cc); }
+      }
+      ask = '고장코드 ' + cs.join(' · ') + ', 왜 떴고 무엇을 바꿨는지';
+    }
+    else if (sy.indexOf('누유·누수') > -1) ask = '어디서 새고 있었는지';
+    else if (sy.indexOf('소음') > -1) ask = '무엇이 소리를 내고 있었는지';
+    else if (sy.indexOf('진동·떨림') > -1) ask = '무엇이 떨림을 만들고 있었는지';
+    else if (sy.indexOf('과열') > -1) ask = '왜 열이 올랐는지';
+    else if (sy.indexOf('시동불량') > -1) ask = '왜 시동이 안 걸렸는지';
+    else if (sy.indexOf('출력부족') > -1) ask = '왜 힘이 없었는지';
+    else if (sy.indexOf('냄새·연기') > -1) ask = '무엇이 냄새를 내고 있었는지';
+    else if (sy.indexOf('경고등 점등') > -1) ask = '왜 경고등이 떴는지';
+    else if (sy.indexOf('소모품 교환') > -1) ask = '무엇을 어떻게 갈았는지';
+    else ask = '무엇이 문제였고 어떻게 고쳤는지';
+    return n ? ask + ' 사진 ' + n + '장으로 확인해 보세요'
+             : ask + ' 확인해 보세요';
   }
   /* 긴 글을 문단으로 — 빈 줄에서 끊어 읽기 쉽게 나눕니다 */
   function paras(t) {
@@ -446,7 +480,11 @@
     }).join('');
   }
   /* 고장코드 칩은 코드만 짧게 (설명은 눌렀을 때 전부 나옵니다) */
-  function codeChip(x) { return String(x).split(/[—(·]/)[0].trim().replace(/:\d+$/, '') || String(x); }
+  function codeChip(x) {
+    var c = String(x).split(/[—(·]/)[0].trim().replace(/:\d+$/, '');
+    var m = c.match(/^[PBCU]\d{4}/);          /* P067300 → P0673 (뒤 두 자리는 세부 번호) */
+    return (m ? m[0] : c) || String(x);
+  }
   /* 카드에 한 줄로 — 코드 하나면 「코드 · 뜻」, 여러 개면 코드만 나열합니다 */
   var STAT = /^(현재|이력|정적|패시브|비정기|간헐)/;
   function codeLine(r) {
@@ -514,6 +552,7 @@
           '</span>' +
           '<strong class="ar-title">' + esc(headline(r)) + '</strong>' +
           (code ? '<span class="ar-code">' + esc(code) + '</span>' : '') +
+          '<span class="ar-sum">' + esc(brief(r)) + '</span>' +
           '<span class="ar-facts">' +
             '<span><i>' + (r.km ? '입고 주행거리' : '정비 사진') + '</i><b>' +
               esc(r.km || (n ? n + '장' : '—')) + '</b></span>' +
@@ -521,6 +560,7 @@
           '</span>' +
           (r._inphoto ? '<span class="ar-found">사진 속 글자에서 찾았습니다</span>' : '') +
           (r._inbody && !r._inphoto ? '<span class="ar-found">정비 과정 글에서 찾았습니다</span>' : '') +
+          '<span class="ar-cta">' + esc(invite(r, n)) + '</span>' +
           '<span class="ar-go">실제 정비 사례 자세히 보기 &rarr;</span>' +
         '</span>' +
       '</' + tag + '>' +
@@ -813,15 +853,19 @@
   margin-top: 8px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #c23127; }
 
 /* 아래 두 칸 — 주행거리 · 주요 정비 */
+/* 머리글 — 정비 과정 글 앞부분 두 줄. 전체는 사례 페이지에 있습니다 */
+.ar-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 10px; font-size: 14.5px; line-height: 1.72; color: var(--text-sub); }
 .ar-facts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px;
-  margin-top: 16px; padding-top: 15px; border-top: 1px solid #eef0f3; }
+  margin-top: 14px; padding-top: 15px; border-top: 1px solid #eef0f3; }
 .ar-facts > span { display: block; min-width: 0; }
 .ar-facts i { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: #9aa1ab; }
 .ar-facts b { display: block; margin-top: 5px; font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--text); word-break: keep-all; }
 
 .ar-found { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #a97f00;
   background: #fff8e2; border: 1px dashed #e8d08a; border-radius: 8px; padding: 4px 10px; }
-.ar-go { display: block; margin-top: 16px; padding: 14px 12px; border-radius: 10px; background: var(--red, #e0241c);
+.ar-cta { display: block; margin-top: 14px; font-size: 14px; font-weight: 800; line-height: 1.55; color: #a97f00; }
+.ar-go { display: block; margin-top: 9px; padding: 14px 12px; border-radius: 10px; background: var(--red, #e0241c);
   color: #fff; font-size: 15px; font-weight: 800; text-align: center; }
 .ar-cbtn:hover .ar-go { background: #c41a13; }
 
@@ -885,6 +929,7 @@ body.ar-lock { overflow: hidden; }
   .ar-txt { padding: 15px 15px 17px; }
   .ar-sh img { height: 152px; }
   .ar-title { font-size: 18px; }
+  .ar-sum { font-size: 14px; }
   .ar-facts { grid-template-columns: 1fr 1.2fr; gap: 10px; }
   .ar-facts b { font-size: 14px; }
   .ar-sheet { padding: 0; }
