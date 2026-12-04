@@ -785,16 +785,17 @@
 .ar-shop a { color: #a97f00; }
 .ar-hint { margin-top: 6px; font-size: 13px; font-weight: 600; color: #9aa1ab; }
 .ar-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-.ar-card { background: #171b20; border: 1px solid #23292f; border-radius: 16px; overflow: hidden; }
+.ar-card { background: var(--white); border: 1px solid #e3e6ea; border-radius: 16px; overflow: hidden; }
 .ar-card.ar-hit { border-color: #d8a600; box-shadow: 0 0 0 3px #fff2cc; }
 .ar-cbtn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit; text-decoration: none; }
+.ar-cbtn:hover { background: #fcfcfd; }
 .ar-txt { display: block; min-width: 0; padding: 16px 18px 18px; }
 
 /* 목록 사진 — 2장, 뒷칸에 남은 장수 */
 .ar-ph { position: relative; display: block; }
-.ar-strip { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2px; background: #23292f; }
+.ar-strip { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2px; background: #e3e6ea; }
 .ar-strip-1 { grid-template-columns: 1fr; }
-.ar-sh { position: relative; display: block; overflow: hidden; background: #0f1317; }
+.ar-sh { position: relative; display: block; overflow: hidden; background: #eef0f3; }
 .ar-sh img { display: block; width: 100%; height: 196px; object-fit: cover; }
 .ar-more-n { position: absolute; right: 10px; bottom: 10px; display: block; padding: 4px 10px; border-radius: 999px;
   background: rgba(10,14,18,.72); color: #fff; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -803,23 +804,23 @@
   color: #fff; background: rgba(12,16,20,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 5px 11px; }
 
 .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ar-done { font-size: 11.5px; font-weight: 800; color: #86e39a; background: rgba(60,170,95,.16);
-  border: 1px solid rgba(100,205,135,.3); border-radius: 6px; padding: 3px 9px; }
-.ar-model { font-size: 13px; font-weight: 700; color: #c3cad2; }
-.ar-date { margin-left: auto; font-size: 12px; color: #6f7881; font-variant-numeric: tabular-nums; }
-.ar-title { display: block; margin-top: 12px; font-size: 19.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.45; color: #fff; }
+.ar-done { font-size: 11.5px; font-weight: 800; color: #1d7a40; background: #e9f6ed;
+  border: 1px solid #c3e5cd; border-radius: 6px; padding: 3px 9px; }
+.ar-model { font-size: 13px; font-weight: 700; color: var(--text); }
+.ar-date { margin-left: auto; font-size: 12px; color: #9aa1ab; font-variant-numeric: tabular-nums; }
+.ar-title { display: block; margin-top: 12px; font-size: 19.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.45; color: var(--text); }
 .ar-code { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  margin-top: 8px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #ff6a5c; }
+  margin-top: 8px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #c23127; }
 
 /* 아래 두 칸 — 주행거리 · 주요 정비 */
 .ar-facts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px;
-  margin-top: 16px; padding-top: 15px; border-top: 1px solid #272d34; }
+  margin-top: 16px; padding-top: 15px; border-top: 1px solid #eef0f3; }
 .ar-facts > span { display: block; min-width: 0; }
-.ar-facts i { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: #79828c; }
-.ar-facts b { display: block; margin-top: 5px; font-size: 15px; font-weight: 800; line-height: 1.5; color: #fff; word-break: keep-all; }
+.ar-facts i { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: #9aa1ab; }
+.ar-facts b { display: block; margin-top: 5px; font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--text); word-break: keep-all; }
 
-.ar-found { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #ffd978;
-  background: rgba(216,166,0,.14); border: 1px dashed rgba(232,208,138,.45); border-radius: 8px; padding: 4px 10px; }
+.ar-found { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #a97f00;
+  background: #fff8e2; border: 1px dashed #e8d08a; border-radius: 8px; padding: 4px 10px; }
 .ar-go { display: block; margin-top: 16px; padding: 14px 12px; border-radius: 10px; background: var(--red, #e0241c);
   color: #fff; font-size: 15px; font-weight: 800; text-align: center; }
 .ar-cbtn:hover .ar-go { background: #c41a13; }
