@@ -510,9 +510,19 @@
   /* 페이지가 있으면 그 주소, 없으면 빈 값(눌렀을 때 창이 열립니다) */
   function pageOf(r) { return HAS_PAGE[String(r.n)] ? 'case/c' + r.n + '.html' : ''; }
 
-  /* 목록 사진 순서 — 대표 사진(p0)을 맨 앞으로 */
+  /* 첫 화면 사진에서 빼는 것 — 번호판이 보이는 입고 · 출고 사진과 계기판 사진.
+     사진 설명으로 가려냅니다. 전부 걸러지면 원래 순서를 그대로 씁니다.
+     (뺀 사진도 사례 페이지에는 그대로 다 있습니다) */
+  var NOT_FIRST = /계기판|클러스터|번호판|차대번호|주행거리|^입고|^출고|^차량 외관/;
   function strip3(r) {
-    var P = pics(r).slice(), k;
+    var P = pics(r).slice(), g = gal(r), all = (g && g.p) || [], d = (g && g.d) || [], k;
+    if (d.length) {
+      var ok = P.filter(function (f) {
+        var t = ((d[all.indexOf(f)]) || '').trim();
+        return !(t && NOT_FIRST.test(t));
+      });
+      if (ok.length) P = ok;
+    }
     if (r.p0) { k = P.indexOf(r.p0); if (k > 0) P.splice(0, 0, P.splice(k, 1)[0]); }
     return P.slice(0, 3);
   }
