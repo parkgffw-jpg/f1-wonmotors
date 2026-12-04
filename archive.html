@@ -514,7 +514,7 @@
   function strip3(r) {
     var P = pics(r).slice(), k;
     if (r.p0) { k = P.indexOf(r.p0); if (k > 0) P.splice(0, 0, P.splice(k, 1)[0]); }
-    return P.slice(0, 2);
+    return P.slice(0, 3);
   }
 
   /* 카드 제목 — 질문형 한 줄(q)이 있으면 그걸, 없으면 원래 제목 */
@@ -831,12 +831,14 @@
 .ar-cbtn:hover { background: #fcfcfd; }
 .ar-txt { display: block; min-width: 0; padding: 16px 18px 18px; }
 
-/* 목록 사진 — 2장, 뒷칸에 남은 장수 */
+/* 목록 사진 — 3장. 칸마다 가로가 세로보다 길게(4:3) 잡아 길쭉해지지 않습니다 */
 .ar-ph { position: relative; display: block; }
-.ar-strip { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2px; background: #e3e6ea; }
+.ar-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: #e3e6ea; }
 .ar-strip-1 { grid-template-columns: 1fr; }
-.ar-sh { position: relative; display: block; overflow: hidden; background: #eef0f3; }
-.ar-sh img { display: block; width: 100%; height: 196px; object-fit: cover; }
+.ar-strip-2 { grid-template-columns: repeat(2, 1fr); }
+.ar-sh { position: relative; display: block; overflow: hidden; background: #eef0f3; aspect-ratio: 4 / 3; }
+.ar-strip-1 .ar-sh { aspect-ratio: 16 / 9; }
+.ar-sh img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ar-more-n { position: absolute; right: 10px; bottom: 10px; display: block; padding: 4px 10px; border-radius: 999px;
   background: rgba(10,14,18,.72); color: #fff; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* 제조사 — 사진 위 왼쪽 */
@@ -927,7 +929,6 @@ body.ar-lock { overflow: hidden; }
   .ar-model { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ar-date { display: none; }   /* 휴대폰에서는 차종을 다 보여주려고 날짜를 뺍니다 */
   .ar-txt { padding: 15px 15px 17px; }
-  .ar-sh img { height: 152px; }
   .ar-title { font-size: 18px; }
   .ar-sum { font-size: 14px; }
   .ar-facts { grid-template-columns: 1fr 1.2fr; gap: 10px; }
