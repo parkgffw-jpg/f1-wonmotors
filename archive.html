@@ -539,6 +539,20 @@
     return v || (r.rp || []).slice(0, 1).join('') || '';
   }
 
+  /* 카드 맨 위 지점 띠 — 원모터스 인천점과 인천에프원모터스를 따로 보여줍니다.
+     자료에 지점이 적힌 사례에만 나옵니다 (지어내지 않습니다) */
+  var SHOPS = {
+    '원모터스 인천점':   { f: 'logo-one.png', t: '수입차 고장진단 · 정비 · 엔진보링' },
+    '인천에프원모터스': { f: 'logo-f1.png',  t: '디젤 고장진단 · 커먼레일 인젝터 · DPF' }
+  };
+  function shopBar(r) {
+    var v = SHOPS[r.br]; if (!v) return '';
+    return '<span class="ar-shop-top">' +
+      '<img class="ar-shop-logo" src="assets/img/' + v.f + '" alt="" aria-hidden="true" />' +
+      '<span class="ar-shop-t"><b>' + esc(r.br) + '</b><i>' + esc(v.t) + '</i></span>' +
+    '</span>';
+  }
+
   function card(r, i) {
     var P = pics(r), n = P.length || r.np || 0, show = strip3(r);
     var href = pageOf(r), tag = href ? 'a' : 'button';
@@ -546,6 +560,7 @@
     return '<article class="ar-card" id="c' + esc(r.n) + '">' +
       '<' + tag + ' class="ar-cbtn"' +
         (href ? ' href="' + href + '"' : ' type="button" data-i="' + i + '"') + '>' +
+        shopBar(r) +
         (show.length ? '<span class="ar-ph">' +
           '<span class="ar-strip ar-strip-' + show.length + '">' +
           show.map(function (f, k) {
@@ -844,6 +859,13 @@
 .ar-cbtn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit; text-decoration: none; }
 .ar-cbtn:hover { background: #fcfcfd; }
 .ar-txt { display: block; min-width: 0; padding: 16px 18px 18px; }
+
+/* 카드 맨 위 지점 띠 */
+.ar-shop-top { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-bottom: 1px solid #eef0f3; }
+.ar-shop-logo { flex: none; width: 62px; height: auto; }
+.ar-shop-t { display: block; min-width: 0; }
+.ar-shop-t b { display: block; font-size: 14px; font-weight: 900; letter-spacing: -.01em; color: var(--text); }
+.ar-shop-t i { display: block; margin-top: 2px; font-style: normal; font-size: 12px; font-weight: 600; color: #9aa1ab; }
 
 /* 목록 사진 — 3장. 칸마다 가로가 세로보다 길게(4:3) 잡아 길쭉해지지 않습니다 */
 .ar-ph { position: relative; display: block; }
