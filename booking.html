@@ -147,12 +147,16 @@
 
       <p class="bkf-day" id="bkfDay" hidden></p>
       <p class="bkf-err" id="bkfErr" hidden></p>
+      <div class="bkf-pcbox" id="bkfPc" hidden>
+        <p id="bkfPcText"></p>
+        <a class="btn btn-kakao btn-lg" href="https://pf.kakao.com/_nxivaX/chat" target="_blank" rel="noopener">카카오톡으로 보내기</a>
+      </div>
 
       <div class="bkf-actions">
         <button type="button" class="btn btn-primary btn-lg" id="bkfSend">문자로 보내기</button>
         <button type="button" class="btn btn-ghost-dark btn-lg" id="bkfCopy">내용 복사하기</button>
       </div>
-      <p class="bkf-priv"><strong>당일 신청은 받지 않습니다.</strong> 오늘 입고가 필요하시면 전화로 문의해 주세요.<br />적으신 내용은 홈페이지에 저장되지 않습니다. 휴대폰에서 누르시면 문자 앱이 열리고 <strong>보내기를 누르셔야</strong> 전송됩니다. 컴퓨터에서는 문자 앱이 없어 내용만 복사됩니다.</p>
+      <p class="bkf-priv"><strong>당일 신청은 받지 않습니다.</strong> 오늘 입고가 필요하시면 전화로 문의해 주세요.<br />적으신 내용은 홈페이지에 저장되지 않습니다. 휴대폰에서 누르시면 문자 앱이 열리고 <strong>보내기를 누르셔야</strong> 전송됩니다. 컴퓨터에서는 문자 앱이 없어 <strong>카카오톡</strong>으로 안내해 드립니다.</p>
     </div>
 
     <script>
@@ -216,6 +220,7 @@
       function refreshTimes() {
         var sel = $('bkfTime'), msg = $('bkfDay'), k = val('bkfDate'), list = opts();
         $('bkfErr').hidden = true;
+        $('bkfPc').hidden = true;
         list.forEach(function (o) { o.disabled = false; o.textContent = o.getAttribute('data-label'); });
         msg.hidden = true;
         msg.className = 'bkf-day';
@@ -276,7 +281,7 @@
       function check() {
         var need = [['bkfPlate', '차량번호'], ['bkfCar', '차종'], ['bkfTel', '연락처'], ['bkfDate', '희망 날짜'], ['bkfSym', '증상']];
         var miss = [], e = $('bkfErr');
-        e.classList.remove('is-note');
+        $('bkfPc').hidden = true;
         need.forEach(function (n) { if (!val(n[0])) miss.push(n[1]); });
         if (miss.length) { e.textContent = miss.join(' · ') + ' 을(를) 적어주세요.'; e.hidden = false; return false; }
         if (val('bkfDate') <= TODAY) {
@@ -322,16 +327,16 @@
 
       $('bkfSend').addEventListener('click', function () {
         if (!check()) return;
-        var body = build(), e = $('bkfErr');
+        var body = build();
         if (!isPhone()) {
-          /* 컴퓨터 — 문자 앱이 없습니다. 보내실 방법을 먼저 띄우고, 복사는 그 다음에 시도합니다 */
-          var base = '컴퓨터에는 문자 앱이 없습니다. 적으신 내용을 휴대폰 문자로 010-4721-8957 에 보내주시거나, 그 번호로 전화 주세요.';
-          e.textContent = base;
-          e.classList.add('is-note');
-          e.hidden = false;
+          /* 컴퓨터 — 문자 앱이 없습니다. 카카오톡으로 보내시도록 안내하고, 복사는 그 다음에 시도합니다 */
+          var txt = $('bkfPcText');
+          var base = '컴퓨터에는 문자 앱이 없습니다. 아래 카카오톡으로 보내시거나, 010-4721-8957 로 전화 주세요.';
+          txt.textContent = base;
+          $('bkfPc').hidden = false;
           copyText(body,
-            function () { e.textContent = base + ' 내용은 복사해 두었습니다 — 휴대폰 문자에 붙여넣으시면 됩니다.'; },
-            function () { e.textContent = base + ' 옆의 「내용 복사하기」를 눌러 내용을 복사하실 수 있습니다.'; });
+            function () { txt.textContent = base + ' 적으신 내용은 복사해 두었으니, 카카오톡 채팅창에 붙여넣기만 하시면 됩니다.'; },
+            function () { txt.textContent = base + ' 옆의 「내용 복사하기」를 누르신 뒤 카카오톡 채팅창에 붙여넣어 주세요.'; });
           return;
         }
         window.location.href = 'sms:' + TEL + (isApple() ? '&' : '?') + 'body=' + encodeURIComponent(body);
@@ -809,11 +814,16 @@
   margin: 12px 0 0; font-size: 14px; font-weight: 700; color: var(--red);
   background: #fff4f4; border: 1px solid #ffd9d9; border-radius: 9px; padding: 11px 13px;
 }
-/* 오류가 아니라 안내일 때 — 빨간색 대신 차분한 파란 상자 */
-.bkf-err.is-note {
-  color: var(--text); font-weight: 600; line-height: 1.65;
-  background: #f1f6ff; border-color: #cfe0ff;
+/* 컴퓨터로 들어오신 분께 보여드리는 안내 상자 — 오류가 아니므로 파란색입니다 */
+.bkf-pcbox {
+  margin: 12px 0 0; background: #f1f6ff; border: 1px solid #cfe0ff;
+  border-radius: 9px; padding: 13px 13px 14px;
 }
+.bkf-pcbox p {
+  margin: 0 0 11px; font-size: 14px; font-weight: 600; line-height: 1.65;
+  color: var(--text); word-break: keep-all;
+}
+.bkf-pcbox .btn { width: 100%; justify-content: center; }
 .bkf-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .bkf-actions .btn { flex: 1 1 auto; justify-content: center; }
 .bkf-priv { margin: 13px 0 0; font-size: 12.8px; line-height: 1.7; color: var(--text-sub); word-break: keep-all; }
