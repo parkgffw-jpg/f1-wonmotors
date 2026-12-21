@@ -153,7 +153,7 @@
         <button type="button" class="btn btn-primary btn-lg" id="bkfSend">문자로 보내기</button>
         <button type="button" class="btn btn-ghost-dark btn-lg" id="bkfCopy">내용 복사하기</button>
       </div>
-      <p class="bkf-priv"><strong>당일 신청은 받지 않습니다.</strong> 오늘 입고가 필요하시면 전화로 문의해 주세요.<br />적으신 내용은 홈페이지에 저장되지 않습니다. 누르시면 휴대폰 문자 앱이 열리고 <strong>보내기를 누르셔야</strong> 전송됩니다.</p>
+      <p class="bkf-priv"><strong>당일 신청은 받지 않습니다.</strong> 오늘 입고가 필요하시면 전화로 문의해 주세요.<br />적으신 내용은 홈페이지에 저장되지 않습니다. 휴대폰에서 누르시면 문자 앱이 열리고 <strong>보내기를 누르셔야</strong> 전송됩니다. 컴퓨터에서는 문자 앱이 없어 내용만 복사됩니다.</p>
     </div>
 
     <script>
@@ -277,6 +277,7 @@
       function check() {
         var need = [['bkfPlate', '차량번호'], ['bkfCar', '차종'], ['bkfTel', '연락처'], ['bkfDate', '희망 날짜'], ['bkfSym', '증상']];
         var miss = [], e = $('bkfErr');
+        e.classList.remove('is-note');
         need.forEach(function (n) { if (!val(n[0])) miss.push(n[1]); });
         if (miss.length) { e.textContent = miss.join(' · ') + ' 을(를) 적어주세요.'; e.hidden = false; return false; }
         if (val('bkfDate') <= TODAY) {
@@ -290,9 +291,42 @@
         return true;
       }
 
+      /* 휴대폰인지 가립니다 — 컴퓨터에는 문자 앱이 없어 sms: 주소가 아무 동작도 하지 않습니다 */
+      function isPhone() {
+        return /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || '');
+      }
+      /* 아이폰 계열은 sms:번호&body= , 안드로이드는 sms:번호?body= 를 씁니다 */
+      function isApple() {
+        var ua = navigator.userAgent || '';
+        return /iPhone|iPad|iPod/i.test(ua) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+      function copyText(t, ok, fail) {
+        function fallback() {
+          var ta = document.createElement('textarea'), done = false;
+          ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { done = document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta);
+          if (done) { ok(); } else { fail(); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(ok, fallback);
+        } else { fallback(); }
+      }
+
       $('bkfSend').addEventListener('click', function () {
         if (!check()) return;
-        window.location.href = 'sms:' + TEL + '?&body=' + encodeURIComponent(build());
+        var body = build(), e = $('bkfErr');
+        var show = function (t) { e.textContent = t; e.classList.add('is-note'); e.hidden = false; };
+        if (!isPhone()) {
+          /* 컴퓨터에서는 내용을 복사해 드리고 전화번호를 안내합니다 */
+          copyText(body,
+            function () { show('컴퓨터에는 문자 앱이 없습니다. 적으신 내용을 복사해 두었으니, 휴대폰 문자에 붙여넣어 010-4721-8957 로 보내주시거나 그 번호로 전화 주세요.'); },
+            function () { show('컴퓨터에는 문자 앱이 없습니다. 옆의 「내용 복사하기」를 누르신 뒤 휴대폰 문자로 010-4721-8957 에 붙여넣어 보내주시거나, 그 번호로 전화 주세요.'); });
+          return;
+        }
+        window.location.href = 'sms:' + TEL + (isApple() ? '&' : '?') + 'body=' + encodeURIComponent(body);
       });
       $('bkfCopy').addEventListener('click', function () {
         if (!check()) return;
@@ -772,6 +806,11 @@
 .bkf-err {
   margin: 12px 0 0; font-size: 14px; font-weight: 700; color: var(--red);
   background: #fff4f4; border: 1px solid #ffd9d9; border-radius: 9px; padding: 11px 13px;
+}
+/* 오류가 아니라 안내일 때 — 빨간색 대신 차분한 파란 상자 */
+.bkf-err.is-note {
+  color: var(--text); font-weight: 600; line-height: 1.65;
+  background: #f1f6ff; border-color: #cfe0ff;
 }
 .bkf-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .bkf-actions .btn { flex: 1 1 auto; justify-content: center; }
