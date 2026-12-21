@@ -301,28 +301,37 @@
                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       }
       function copyText(t, ok, fail) {
+        var settled = false;
+        function finish(good) { if (settled) return; settled = true; if (good) { ok(); } else { fail(); } }
         function fallback() {
+          if (settled) return;
           var ta = document.createElement('textarea'), done = false;
           ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.select();
           try { done = document.execCommand('copy'); } catch (err) {}
           document.body.removeChild(ta);
-          if (done) { ok(); } else { fail(); }
+          finish(done);
         }
+        /* 복사 요청이 응답 없이 멈추는 브라우저가 있어, 1.2초가 지나면 다른 방법으로 넘어갑니다 */
+        setTimeout(function () { fallback(); }, 1200);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(t).then(ok, fallback);
+          try { navigator.clipboard.writeText(t).then(function () { finish(true); }, fallback); }
+          catch (err) { fallback(); }
         } else { fallback(); }
       }
 
       $('bkfSend').addEventListener('click', function () {
         if (!check()) return;
         var body = build(), e = $('bkfErr');
-        var show = function (t) { e.textContent = t; e.classList.add('is-note'); e.hidden = false; };
         if (!isPhone()) {
-          /* 컴퓨터에서는 내용을 복사해 드리고 전화번호를 안내합니다 */
+          /* 컴퓨터 — 문자 앱이 없습니다. 보내실 방법을 먼저 띄우고, 복사는 그 다음에 시도합니다 */
+          var base = '컴퓨터에는 문자 앱이 없습니다. 적으신 내용을 휴대폰 문자로 010-4721-8957 에 보내주시거나, 그 번호로 전화 주세요.';
+          e.textContent = base;
+          e.classList.add('is-note');
+          e.hidden = false;
           copyText(body,
-            function () { show('컴퓨터에는 문자 앱이 없습니다. 적으신 내용을 복사해 두었으니, 휴대폰 문자에 붙여넣어 010-4721-8957 로 보내주시거나 그 번호로 전화 주세요.'); },
-            function () { show('컴퓨터에는 문자 앱이 없습니다. 옆의 「내용 복사하기」를 누르신 뒤 휴대폰 문자로 010-4721-8957 에 붙여넣어 보내주시거나, 그 번호로 전화 주세요.'); });
+            function () { e.textContent = base + ' 내용은 복사해 두었습니다 — 휴대폰 문자에 붙여넣으시면 됩니다.'; },
+            function () { e.textContent = base + ' 옆의 「내용 복사하기」를 눌러 내용을 복사하실 수 있습니다.'; });
           return;
         }
         window.location.href = 'sms:' + TEL + (isApple() ? '&' : '?') + 'body=' + encodeURIComponent(body);
@@ -331,17 +340,10 @@
         if (!check()) return;
         var t = build(), btn = $('bkfCopy'), old = btn.getAttribute('data-old') || btn.textContent;
         btn.setAttribute('data-old', old);
-        function done() { btn.textContent = '복사했습니다'; setTimeout(function () { btn.textContent = old; }, 1800); }
-        function fallback() {
-          var ta = document.createElement('textarea');
-          ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); done(); } catch (err) {}
-          document.body.removeChild(ta);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(t).then(done, fallback);
-        } else { fallback(); }
+        function back() { setTimeout(function () { btn.textContent = old; }, 2200); }
+        copyText(t,
+          function () { btn.textContent = '복사했습니다'; back(); },
+          function () { btn.textContent = '복사하지 못했습니다'; back(); });
       });
 
       window.addEventListener('load', refreshTimes);
